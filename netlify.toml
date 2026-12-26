@@ -1,0 +1,9 @@
+[build]
+  publish = "."
+
+# 改版後唔好用舊快取，確保開到最新版
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Content-Type-Options = "nosniff"

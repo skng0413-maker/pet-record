@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="寵物紀錄">
+<meta name="theme-color" content="#14532d">
+<title>寵物紀錄</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='62' r='26' fill='%2314532d'/%3E%3Ccircle cx='22' cy='38' r='12' fill='%2314532d'/%3E%3Ccircle cx='42' cy='26' r='12' fill='%2314532d'/%3E%3Ccircle cx='62' cy='26' r='12' fill='%2314532d'/%3E%3Ccircle cx='80' cy='40' r='12' fill='%2314532d'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f7efdd; --card:#fffdf7; --ink:#1f2a22; --muted:#5f6f63;
+    --green:#14532d; --green2:#1b6b3a; --line:#e3d7bd; --accent:#c47b2a;
+    --danger:#b3261e; --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang HK","Microsoft JhengHei",sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 14px}
+  h1{font-size:26px;margin:0;letter-spacing:.02em}
+  h2{font-size:17px;margin:0 0 8px}
+  .btn{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:12px;padding:10px 14px;font-size:15px;font-family:inherit;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  .btn.danger{color:var(--danger);border-color:#eec9c6}
+  .btn.small{padding:6px 10px;font-size:13px;border-radius:9px}
+  .btn:disabled{opacity:.55;cursor:default}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .group-label{font-size:13px;color:var(--muted);margin:10px 2px 6px;font-weight:600}
+  .pet-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:8px 16px;font-size:15px;cursor:pointer;font-family:inherit;color:var(--ink);
+  }
+  .chip.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  .profile-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .pet-name{font-size:24px;font-weight:700}
+  .age{font-size:17px;font-weight:600;color:var(--green)}
+  .profile-sub{color:var(--muted);margin:2px 0 12px}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .info-grid.three{grid-template-columns:1fr 1fr 1fr;margin-top:10px}
+  .info .k{font-size:12px;color:var(--muted)}
+  .info .v{font-size:15px;font-weight:600;word-break:break-all}
+  .row-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+  .tab{
+    border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 4px;
+    font-size:16px;font-family:inherit;cursor:pointer;color:var(--ink);text-align:center;
+  }
+  .tab.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+  .actions4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .actions4 .btn{padding:12px 2px;font-size:14px;white-space:nowrap}
+  @media (max-width:360px){ .actions4{grid-template-columns:1fr 1fr} }
+  .year-head{
+    width:100%;display:flex;justify-content:space-between;align-items:center;
+    background:none;border:none;border-top:1px solid var(--line);padding:12px 2px;
+    font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;color:var(--ink);text-align:left;
+  }
+  .year-head:first-of-type{border-top:none}
+  .chev{color:var(--muted);font-size:14px}
+  .rec{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px dashed var(--line)}
+  .rec .d{color:var(--muted);font-size:14px;min-width:96px}
+  .rec .main{flex:1;font-weight:600;word-break:break-word}
+  .rec .chg{font-size:13px;color:var(--muted);font-weight:400}
+  .empty{color:var(--muted);padding:10px 2px}
+  .curve-box{margin:4px 0 10px}
+  .curve-box svg{width:100%;height:auto;display:block}
+  .modal-back{
+    position:fixed;inset:0;background:rgba(31,42,34,.45);display:none;
+    align-items:flex-end;justify-content:center;z-index:50;
+  }
+  .modal-back.open{display:flex}
+  @media (min-width:640px){ .modal-back{align-items:center} }
+  .modal{
+    background:#fdf6e3;border:1px solid var(--accent);border-radius:20px 20px 0 0;
+    width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  }
+  @media (min-width:640px){ .modal{border-radius:20px} }
+  .modal h2{font-size:20px;margin-bottom:6px}
+  label.f{display:block;margin:12px 0 4px;font-size:14px;font-weight:600}
+  input[type=text],input[type=date],input[type=number],input[type=password],select,textarea{
+    width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;
+    font-size:16px;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  .hint{font-size:13px;color:var(--muted);margin-top:5px}
+  .opt{
+    width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:16px;font-size:17px;font-weight:600;font-family:inherit;
+    cursor:pointer;color:var(--ink);margin-top:10px;
+  }
+  .opt:active{transform:scale(.99)}
+  .modal .row-actions{margin-top:18px}
+  .stored-gist{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;word-break:break-all}
+  .stored-gist a{color:var(--green);font-weight:600}
+  .warn{background:#fdecea;border:1px solid #f2c4c0;color:#7a1a14;border-radius:12px;padding:12px;margin:12px 0;font-size:14px}
+  .ok{background:#e7f4ea;border:1px solid #bfe0c8;color:#14532d;border-radius:12px;padding:12px;margin:12px 0;font-size:14px;word-break:break-word}
+  .err{background:#fdecea;border:1px solid #f2c4c0;color:#7a1a14;border-radius:12px;padding:12px;margin:12px 0;font-size:14px;word-break:break-word;white-space:pre-wrap}
+  #toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .empty-state{text-align:center;padding:34px 18px}
+  .empty-state .big{font-size:44px;margin-bottom:8px}
+  .empty-state .btn{margin:6px 4px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* ================= 純邏輯（可喺 Node 測試） ================= */
+var CAT_BREEDS = ["曼基", "布偶", "拿破崙", "其他"];
+var DOG_BREEDS = ["teacup poodle"];
+var BACKUP_JSON_NAME = "寵物紀錄備份.json";
+var REPORT_MD_NAME = "寵物紀錄報告.md";
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function todayStr(d) {
+  d = d || new Date();
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+function parseDateStr(s) {
+  if (!s || typeof s !== "string") return null;
+  var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!m) return null;
+  var d = new Date(+m[1], +m[2] - 1, +m[3]);
+  if (isNaN(d.getTime())) return null;
+  return d;
+}
+function fmtDate(s) {
+  var d = parseDateStr(s);
+  if (!d) return s || "未填寫";
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+/* 年齡文字：X 歲 Y 個月 / Y 個月大 / X 日大 */
+function ageText(birthStr, atStr) {
+  var b = parseDateStr(birthStr);
+  if (!b) return "";
+  var a = atStr ? parseDateStr(atStr) : new Date();
+  if (!a) a = new Date();
+  if (a < b) return "";
+  var years = a.getFullYear() - b.getFullYear();
+  var months = a.getMonth() - b.getMonth();
+  var days = a.getDate() - b.getDate();
+  if (days < 0) {
+    months -= 1;
+    var prevMonthEnd = new Date(a.getFullYear(), a.getMonth(), 0).getDate();
+    days += prevMonthEnd;
+  }
+  if (months < 0) { years -= 1; months += 12; }
+  if (years > 0) return years + " 歲" + (months > 0 ? " " + months + " 個月" : "");
+  if (months > 0) return months + " 個月大";
+  var totalDays = Math.floor((a - b) / 86400000);
+  return totalDays + " 日大";
+}
+function speciesLabel(sp) { return sp === "dog" ? "狗" : sp === "cat" ? "貓" : "未分類"; }
+function breedLabel(pet) {
+  if (pet.breed === "其他" && pet.breedOther) return pet.breedOther;
+  return pet.breed || "";
+}
+function sortByDateAsc(list) {
+  return list.slice().sort(function (x, y) {
+    if (x.date === y.date) return 0;
+    return x.date < y.date ? -1 : 1;
+  });
+}
+/* 按年分組：回傳 [{year, items(新至舊)}]，年份新至舊 */
+function groupByYear(list) {
+  var map = {};
+  list.forEach(function (r) {
+    var y = (r.date || "").slice(0, 4) || "未知";
+    if (!map[y]) map[y] = [];
+    map[y].push(r);
+  });
+  return Object.keys(map).sort().reverse().map(function (y) {
+    return { year: y, items: sortByDateAsc(map[y]).reverse() };
+  });
+}
+/* 體重變化：同上一筆（時間上）比較 */
+function weightChanges(weights) {
+  var asc = sortByDateAsc(weights);
+  var out = {};
+  asc.forEach(function (w, i) {
+    if (i === 0) { out[w.id] = null; return; }
+    var diff = Math.round((w.kg - asc[i - 1].kg) * 100) / 100;
+    out[w.id] = diff;
+  });
+  return out;
+}
+function countAll(pets) {
+  var c = { pets: pets.length, weights: 0, vaccinations: 0, dewormings: 0, records: 0 };
+  pets.forEach(function (p) {
+    c.weights += (p.weights || []).length;
+    c.vaccinations += (p.vaccinations || []).length;
+    c.dewormings += (p.dewormings || []).length;
+  });
+  c.records = c.weights + c.vaccinations + c.dewormings;
+  return c;
+}
+/* ---------- 導入正規化：容忍唔同欄位名（同 Muse 版互通） ---------- */
+function pick(obj, keys) {
+  for (var i = 0; i < keys.length; i++) {
+    if (obj && obj[keys[i]] !== undefined && obj[keys[i]] !== null && obj[keys[i]] !== "") return obj[keys[i]];
+  }
+  return "";
+}
+function normSpecies(v, breed) {
+  var s = String(v || "").toLowerCase();
+  if (s === "dog" || s === "狗") return "dog";
+  if (s === "cat" || s === "貓") return "cat";
+  if (breed && DOG_BREEDS.indexOf(breed) >= 0) return "dog";
+  if (breed && CAT_BREEDS.indexOf(breed) >= 0) return "cat";
+  return "";
+}
+function normDate(v) {
+  if (!v) return "";
+  var s = String(v);
+  var m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (m) return m[1] + "-" + pad2(+m[2]) + "-" + pad2(+m[3]);
+  var d = new Date(s);
+  if (!isNaN(d.getTime())) return todayStr(d);
+  return "";
+}
+function normRecords(list, kind) {
+  if (!Array.isArray(list)) return [];
+  var out = [];
+  list.forEach(function (r) {
+    if (!r || typeof r !== "object") return;
+    var date = normDate(pick(r, ["date", "recordDate", "日期", "createdAt"]));
+    if (kind === "weight") {
+      var kg = parseFloat(pick(r, ["kg", "weight", "weightKg", "value", "體重"]));
+      if (!date || !(kg > 0)) return;
+      out.push({ id: String(r.id || uid()), date: date, kg: kg });
+    } else {
+      var name = String(pick(r, ["name", "vaccine", "vaccineName", "product", "medicine", "名稱", "疫苗", "杜蟲"]) || "");
+      if (!date) return;
+      out.push({ id: String(r.id || uid()), date: date, name: name });
+    }
+  });
+  return sortByDateAsc(out);
+}
+function normPet(p) {
+  if (!p || typeof p !== "object") return null;
+  var name = String(pick(p, ["name", "petName", "名字"]) || "").trim();
+  if (!name) return null;
+  var breed = String(pick(p, ["breed", "品種"]) || "");
+  var breedOther = String(pick(p, ["breedOther", "breedCustom", "otherBreed"]) || "");
+  var species = normSpecies(pick(p, ["species", "type", "分類", "種類"]), breed);
+  if (species === "cat" && breed && CAT_BREEDS.indexOf(breed) < 0 && !breedOther) {
+    breedOther = breed; breed = "其他";
+  }
+  return {
+    id: String(p.id || uid()),
+    name: name,
+    species: species,
+    breed: breed,
+    breedOther: breedOther,
+    microchip: String(pick(p, ["microchip", "microchipNumber", "chipNumber", "chip", "晶片號碼"]) || ""),
+    birthDate: normDate(pick(p, ["birthDate", "dateOfBirth", "birthday", "出生日期"])),
+    adoptionDate: normDate(pick(p, ["adoptionDate", "adoptedDate", "收養日期"])),
+    adoptionAge: String(pick(p, ["adoptionAge", "ageAtAdoption", "收養時歲數"]) || ""),
+    adoptionFee: String(pick(p, ["adoptionFee", "fee", "收養費用"]) || ""),
+    weights: normRecords(pick(p, ["weights", "weightRecords", "weight", "體重紀錄"]) || [], "weight"),
+    vaccinations: normRecords(pick(p, ["vaccinations", "vaccineRecords", "vaccines", "疫苗紀錄"]) || [], "vaccine"),
+    dewormings: normRecords(pick(p, ["dewormings", "dewormingRecords", "deworm", "杜蟲紀錄"]) || [], "deworm")
+  };
+}
+/* 由任意 JSON 搵出 pets 陣列並正規化；搵唔到回傳 null */
+function normalizeData(raw) {
+  var candidates = [];
+  if (Array.isArray(raw)) candidates.push(raw);
+  if (raw && typeof raw === "object") {
+    if (Array.isArray(raw.pets)) candidates.push(raw.pets);
+    if (raw.data && Array.isArray(raw.data.pets)) candidates.push(raw.data.pets);
+    if (raw.backup && Array.isArray(raw.backup.pets)) candidates.push(raw.backup.pets);
+    if (Array.isArray(raw.data)) candidates.push(raw.data);
+  }
+  for (var i = 0; i < candidates.length; i++) {
+    var pets = candidates[i].map(normPet).filter(Boolean);
+    if (pets.length || candidates[i].length === 0) return pets;
+  }
+  return null;
+}
+function buildBackup(pets) {
+  return {
+    app: "寵物紀錄",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    pets: pets
+  };
+}
+function adoptionAgeOf(pet) {
+  if (pet.adoptionAge) return pet.adoptionAge;
+  if (pet.birthDate && pet.adoptionDate) return ageText(pet.birthDate, pet.adoptionDate);
+  return "";
+}
+function buildReportMarkdown(pets) {
+  var lines = [];
+  lines.push("# 寵物紀錄報告");
+  lines.push("");
+  lines.push("輸出日期：" + fmtDate(todayStr()) + "（共 " + pets.length + " 隻寵物）");
+  lines.push("");
+  lines.push("> 還原方法：喺「寵物紀錄」App 撳「Gist 備份」，Recover 只需填 Gist ID（或成條連結），唔使權杖。");
+  pets.forEach(function (p) {
+    lines.push("");
+    lines.push("## " + p.name);
+    lines.push("");
+    lines.push("- 分類：" + speciesLabel(p.species) + (breedLabel(p) ? " · " + breedLabel(p) : ""));
+    var age = ageText(p.birthDate);
+    lines.push("- 現在歲數：" + (age || "未填出生日期"));
+    lines.push("- 晶片號碼：" + (p.microchip || "未填寫"));
+    lines.push("- 出生日期：" + (p.birthDate ? fmtDate(p.birthDate) : "未填寫"));
+    lines.push("- 收養日期：" + (p.adoptionDate ? fmtDate(p.adoptionDate) : "未填寫"));
+    lines.push("- 收養時歲數：" + (adoptionAgeOf(p) || "未填寫"));
+    lines.push("- 收養費用：" + (p.adoptionFee || "未填寫"));
+    function table(title, rows, cols) {
+      lines.push("");
+      lines.push("### " + title);
+      lines.push("");
+      if (!rows.length) { lines.push("未有紀錄"); return; }
+      var lastYear = "";
+      sortByDateAsc(rows).forEach(function (r) {
+        var yr = r.date.slice(0, 4);
+        if (yr !== lastYear) {
+          lastYear = yr;
+          lines.push("");
+          lines.push("**" + yr + " 年**");
+          lines.push("");
+          lines.push("| 日期 | " + cols + " |");
+          lines.push("| --- | --- |");
+        }
+        lines.push("| " + fmtDate(r.date) + " | " + (r.kg !== undefined ? r.kg + " kg" : (r.name || "")) + " |");
+      });
+    }
+    table("體重紀錄", p.weights, "體重");
+    table("疫苗紀錄", p.vaccinations, "疫苗名稱");
+    table("杜蟲紀錄", p.dewormings, "杜蟲名稱");
+  });
+  lines.push("");
+  return lines.join("\n");
+}
+/* Gist ID 解析：接受 ID 本身或成條連結 */
+function parseGistId(input) {
+  if (!input) return "";
+  var s = String(input).trim();
+  var m = s.match(/gist\.github\.com\/(?:[^/]+\/)?([0-9a-fA-F]{8,})/);
+  if (m) return m[1];
+  if (/^[0-9a-fA-F]{8,}$/.test(s)) return s;
+  return "";
+}
+/* 喺 Gist 檔案入面搵 JSON 備份（按內容，唔靠檔名） */
+function extractPetsFromText(text) {
+  if (!text) return null;
+  try {
+    var pets = normalizeData(JSON.parse(text));
+    if (pets) return pets;
+  } catch (e) { /* 繼續試抽 JSON 段 */ }
+  var start = text.indexOf("{");
+  var end = text.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    try {
+      var pets2 = normalizeData(JSON.parse(text.slice(start, end + 1)));
+      if (pets2) return pets2;
+    } catch (e2) { /* ignore */ }
+  }
+  return null;
+}
+/* files: [{filename, content}]；優先我哋檔名，其次 exportedAt 最新 */
+function findBackupInFiles(files) {
+  var found = [];
+  files.forEach(function (f) {
+    var pets = extractPetsFromText(f.content);
+    if (!pets) return;
+    var exportedAt = "";
+    try { exportedAt = JSON.parse(f.content).exportedAt || ""; } catch (e) { /* ignore */ }
+    found.push({ filename: f.filename, pets: pets, exportedAt: exportedAt });
+  });
+  if (!found.length) return null;
+  found.sort(function (a, b) {
+    var aPref = a.filename === BACKUP_JSON_NAME ? 1 : 0;
+    var bPref = b.filename === BACKUP_JSON_NAME ? 1 : 0;
+    if (aPref !== bPref) return bPref - aPref;
+    return String(b.exportedAt).localeCompare(String(a.exportedAt));
+  });
+  return found[0];
+}
+/* ---------- PDF 組裝（JPEG 頁面 → PDF bytes） ---------- */
+function buildPdfFromJpegs(pages, pageWpt, pageHpt) {
+  // pages: [{jpeg: Uint8Array, width, height}]
+  var enc = new TextEncoder();
+  var chunks = [];
+  var offsets = [];
+  var pos = 0;
+  function push(bytes) { chunks.push(bytes); pos += bytes.length; }
+  function pushStr(s) { push(enc.encode(s)); }
+  var n = pages.length;
+  var totalObjs = 2 + n * 3;
+  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  function obj(num, bodyFn) {
+    offsets[num] = pos;
+    pushStr(num + " 0 obj\n");
+    bodyFn();
+    pushStr("\nendobj\n");
+  }
+  obj(1, function () { pushStr("<< /Type /Catalog /Pages 2 0 R >>"); });
+  obj(2, function () {
+    var kids = pages.map(function (_, i) { return (3 + i * 3) + " 0 R"; }).join(" ");
+    pushStr("<< /Type /Pages /Kids [" + kids + "] /Count " + n + " >>");
+  });
+  pages.forEach(function (p, i) {
+    var pageObj = 3 + i * 3, contentObj = 4 + i * 3, imgObj = 5 + i * 3;
+    obj(pageObj, function () {
+      pushStr("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageWpt + " " + pageHpt + "] " +
+        "/Resources << /XObject << /Im" + i + " " + imgObj + " 0 R >> >> /Contents " + contentObj + " 0 R >>");
+    });
+    var content = "q " + pageWpt + " 0 0 " + pageHpt + " 0 0 cm /Im" + i + " Do Q";
+    obj(contentObj, function () {
+      pushStr("<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream");
+    });
+    obj(imgObj, function () {
+      pushStr("<< /Type /XObject /Subtype /Image /Width " + p.width + " /Height " + p.height +
+        " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.jpeg.length + " >>\nstream\n");
+      push(p.jpeg);
+      pushStr("\nendstream");
+    });
+  });
+  var xrefPos = pos;
+  var xref = "xref\n0 " + (totalObjs + 1) + "\n0000000000 65535 f \n";
+  for (var i = 1; i <= totalObjs; i++) {
+    xref += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  }
+  xref += "trailer\n<< /Size " + (totalObjs + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+  pushStr(xref);
+  var out = new Uint8Array(pos);
+  var at = 0;
+  chunks.forEach(function (c) { out.set(c, at); at += c.length; });
+  return out;
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    CAT_BREEDS: CAT_BREEDS, DOG_BREEDS: DOG_BREEDS, ageText: ageText, fmtDate: fmtDate,
+    groupByYear: groupByYear, weightChanges: weightChanges, countAll: countAll,
+    normalizeData: normalizeData, buildBackup: buildBackup, buildReportMarkdown: buildReportMarkdown,
+    parseGistId: parseGistId, extractPetsFromText: extractPetsFromText,
+    findBackupInFiles: findBackupInFiles, buildPdfFromJpegs: buildPdfFromJpegs,
+    adoptionAgeOf: adoptionAgeOf, todayStr: todayStr
+  };
+}
+</script>
+<script>
+"use strict";
+/* ================= App（瀏覽器） ================= */
+var LS_DATA = "petRecord.v1.data";
+var LS_GIST = "petRecord.v1.gist";
+var state = { pets: [], selectedId: "", tab: "weight", expanded: {} };
+var gistInfo = null; // {id,url,visibility,lastUsed}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(LS_DATA);
+    if (raw) {
+      var d = JSON.parse(raw);
+      state.pets = normalizeData(d) || [];
+      state.selectedId = d.selectedId || (state.pets[0] ? state.pets[0].id : "");
+    }
+  } catch (e) { state.pets = []; }
+  try {
+    var g = localStorage.getItem(LS_GIST);
+    if (g) gistInfo = JSON.parse(g);
+  } catch (e) { gistInfo = null; }
+  if (!state.pets.some(function (p) { return p.id === state.selectedId; })) {
+    state.selectedId = state.pets[0] ? state.pets[0].id : "";
+  }
+}
+function persist() {
+  localStorage.setItem(LS_DATA, JSON.stringify({ pets: state.pets, selectedId: state.selectedId }));
+}
+function persistGist() {
+  if (gistInfo) localStorage.setItem(LS_GIST, JSON.stringify(gistInfo));
+}
+function currentPet() {
+  return state.pets.filter(function (p) { return p.id === state.selectedId; })[0] || null;
+}
+function esc(s) {
+  return String(s === undefined || s === null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+
+/* ---------- 渲染 ---------- */
+function render() {
+  var app = document.getElementById("app");
+  var html = "";
+  html += '<header><h1>寵物紀錄</h1>' +
+    '<button class="btn primary" id="btn-add-pet">＋ 新增寵物</button></header>';
+  if (!state.pets.length) {
+    html += '<div class="card empty-state"><div class="big">🐾</div>' +
+      '<p class="muted">未有寵物紀錄</p>' +
+      '<button class="btn primary" id="btn-add-first">新增第一隻寵物</button><br>' +
+      '<button class="btn" id="btn-empty-gist">Gist 還原</button>' +
+      '<button class="btn" id="btn-empty-import">導入</button></div>';
+    app.innerHTML = html;
+    bind("btn-add-pet", function () { openPetForm(null); });
+    bind("btn-add-first", function () { openPetForm(null); });
+    bind("btn-empty-gist", openGistPanel);
+    bind("btn-empty-import", function () { document.getElementById("import-file").click(); });
+    return;
+  }
+  // 寵物列表（貓/狗分組）
+  [["cat", "貓"], ["dog", "狗"], ["", "未分類"]].forEach(function (g) {
+    var list = state.pets.filter(function (p) { return (p.species || "") === g[0]; });
+    if (!list.length) return;
+    html += '<div class="group-label">' + g[1] + '</div><div class="pet-chips">' +
+      list.map(function (p) {
+        return '<button class="chip' + (p.id === state.selectedId ? " active" : "") +
+          '" data-pet="' + esc(p.id) + '">' + esc(p.name) + "</button>";
+      }).join("") + "</div>";
+  });
+  var pet = currentPet();
+  if (pet) {
+    var age = ageText(pet.birthDate);
+    html += '<div class="card" style="margin-top:14px">' +
+      '<div class="profile-head"><span class="pet-name">' + esc(pet.name) + "</span>" +
+      (age ? '<span class="age">' + esc(age) + "</span>" : "") + "</div>" +
+      '<div class="profile-sub">' + esc(speciesLabel(pet.species)) +
+      (breedLabel(pet) ? " · " + esc(breedLabel(pet)) : "") +
+      (pet.birthDate ? "" : " · 未填出生日期") + "</div>" +
+      '<div class="info-grid">' +
+      infoCell("晶片號碼", pet.microchip || "未填寫") +
+      infoCell("出生日期", pet.birthDate ? fmtDate(pet.birthDate) : "未填寫") +
+      "</div>" +
+      '<div class="info-grid three">' +
+      infoCell("收養日期", pet.adoptionDate ? fmtDate(pet.adoptionDate) : "未填寫") +
+      infoCell("收養時歲數", adoptionAgeOf(pet) || "未填寫") +
+      infoCell("收養費用", pet.adoptionFee || "未填寫") +
+      "</div>" +
+      '<div class="row-actions">' +
+      '<button class="btn small" id="btn-edit-pet">編輯資料</button>' +
+      '<button class="btn small danger" id="btn-del-pet">刪除寵物</button>' +
+      "</div></div>";
+    // 三格 tabs（只文字）
+    html += '<div class="tabs">' +
+      tabBtn("weight", "體重成長") + tabBtn("vaccine", "疫苗紀錄") + tabBtn("deworm", "杜蟲紀錄") +
+      "</div>";
+    html += '<div class="card" id="section">' + sectionHtml(pet) + "</div>";
+    // 第四行四掣（只標籤）
+    html += '<div class="actions4">' +
+      '<button class="btn" id="btn-save">Save</button>' +
+      '<button class="btn" id="btn-import">導入</button>' +
+      '<button class="btn" id="btn-pdf">PDF 輸出</button>' +
+      '<button class="btn" id="btn-gist">Gist 備份</button>' +
+      "</div>";
+  }
+  app.innerHTML = html;
+  bind("btn-add-pet", function () { openPetForm(null); });
+  Array.prototype.forEach.call(app.querySelectorAll("[data-pet]"), function (el) {
+    el.addEventListener("click", function () {
+      state.selectedId = el.getAttribute("data-pet");
+      persist(); render();
+    });
+  });
+  Array.prototype.forEach.call(app.querySelectorAll("[data-tab]"), function (el) {
+    el.addEventListener("click", function () { state.tab = el.getAttribute("data-tab"); render(); });
+  });
+  bind("btn-edit-pet", function () { openPetForm(currentPet()); });
+  bind("btn-del-pet", function () {
+    var p = currentPet();
+    if (p && confirm("確定刪除「" + p.name + "」同佢全部紀錄？")) {
+      state.pets = state.pets.filter(function (x) { return x.id !== p.id; });
+      state.selectedId = state.pets[0] ? state.pets[0].id : "";
+      persist(); render(); toast("已刪除");
+    }
+  });
+  bind("btn-save", openSavePanel);
+  bind("btn-import", function () { document.getElementById("import-file").click(); });
+  bind("btn-pdf", openPdfChoice);
+  bind("btn-gist", openGistPanel);
+  bindSection(pet);
+}
+function infoCell(k, v) {
+  return '<div class="info"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + "</div></div>";
+}
+function tabBtn(key, label) {
+  return '<button class="tab' + (state.tab === key ? " active" : "") + '" data-tab="' + key + '">' + label + "</button>";
+}
+function bind(id, fn) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener("click", fn);
+}
+function sectionKind() {
+  return state.tab === "weight" ? "weights" : state.tab === "vaccine" ? "vaccinations" : "dewormings";
+}
+function sectionHtml(pet) {
+  var kind = sectionKind();
+  var list = pet[kind] || [];
+  var addLabel = kind === "weights" ? "＋ 新增體重" : kind === "vaccinations" ? "＋ 新增疫苗紀錄" : "＋ 新增杜蟲紀錄";
+  var html = "";
+  if (kind === "weights") html += curveHtml(pet.weights);
+  html += '<div class="row-actions" style="margin:0 0 6px"><button class="btn small primary" id="btn-add-rec">' + addLabel + "</button></div>";
+  if (!list.length) {
+    html += '<div class="empty">未有紀錄</div>';
+    return html;
+  }
+  var changes = kind === "weights" ? weightChanges(pet.weights) : {};
+  var thisYear = String(new Date().getFullYear());
+  groupByYear(list).forEach(function (g) {
+    var key = pet.id + ":" + kind + ":" + g.year;
+    var expanded = state.expanded[key] !== undefined ? state.expanded[key] : g.year === thisYear;
+    html += '<button class="year-head" data-year="' + esc(key) + '"><span>' + esc(g.year) + ' 年</span>' +
+      '<span class="chev">' + (expanded ? "▾" : "▸") + "</span></button>";
+    if (expanded) {
+      g.items.forEach(function (r) {
+        var main, chg = "";
+        if (kind === "weights") {
+          main = r.kg + " kg";
+          var d = changes[r.id];
+          if (d !== null && d !== undefined) chg = ' <span class="chg">(' + (d > 0 ? "+" : "") + d + " kg)</span>";
+        } else {
+          main = esc(r.name || "（未填名稱）");
+        }
+        html += '<div class="rec"><span class="d">' + esc(fmtDate(r.date)) + '</span>' +
+          '<span class="main">' + main + chg + "</span>" +
+          '<button class="btn small" data-edit-rec="' + esc(r.id) + '">編輯</button>' +
+          '<button class="btn small danger" data-del-rec="' + esc(r.id) + '">刪除</button></div>';
+      });
+    }
+  });
+  return html;
+}
+function bindSection(pet) {
+  if (!pet) return;
+  bind("btn-add-rec", function () { openRecordForm(null); });
+  var sec = document.getElementById("section");
+  if (!sec) return;
+  Array.prototype.forEach.call(sec.querySelectorAll("[data-year]"), function (el) {
+    el.addEventListener("click", function () {
+      var key = el.getAttribute("data-year");
+      var thisYear = String(new Date().getFullYear());
+      var cur = state.expanded[key] !== undefined ? state.expanded[key] : key.endsWith(":" + thisYear);
+      state.expanded[key] = !cur;
+      render();
+    });
+  });
+  Array.prototype.forEach.call(sec.querySelectorAll("[data-edit-rec]"), function (el) {
+    el.addEventListener("click", function () {
+      var kind = sectionKind();
+      var rec = (currentPet()[kind] || []).filter(function (r) { return r.id === el.getAttribute("data-edit-rec"); })[0];
+      if (rec) openRecordForm(rec);
+    });
+  });
+  Array.prototype.forEach.call(sec.querySelectorAll("[data-del-rec]"), function (el) {
+    el.addEventListener("click", function () {
+      if (!confirm("確定刪除呢項紀錄？")) return;
+      var kind = sectionKind();
+      var p = currentPet();
+      p[kind] = p[kind].filter(function (r) { return r.id !== el.getAttribute("data-del-rec"); });
+      persist(); render(); toast("已刪除");
+    });
+  });
+}
+/* 體重成長曲線（SVG） */
+function curvePoints(weights, w, h, pad) {
+  var asc = sortByDateAsc(weights);
+  if (!asc.length) return { pts: [], asc: asc };
+  var times = asc.map(function (r) { return parseDateStr(r.date).getTime(); });
+  var kgs = asc.map(function (r) { return r.kg; });
+  var tMin = Math.min.apply(null, times), tMax = Math.max.apply(null, times);
+  var kMin = Math.min.apply(null, kgs), kMax = Math.max.apply(null, kgs);
+  if (tMax === tMin) { tMin -= 86400000; tMax += 86400000; }
+  var kPad = Math.max((kMax - kMin) * 0.15, 0.2);
+  kMin -= kPad; kMax += kPad;
+  var pts = asc.map(function (r, i) {
+    return {
+      x: pad.l + (times[i] - tMin) / (tMax - tMin) * (w - pad.l - pad.r),
+      y: pad.t + (1 - (r.kg - kMin) / (kMax - kMin)) * (h - pad.t - pad.b),
+      r: r
+    };
+  });
+  return { pts: pts, asc: asc, kMin: kMin, kMax: kMax };
+}
+function curveHtml(weights) {
+  if (!weights || weights.length < 2) {
+    return '<div class="empty">' + (weights && weights.length === 1
+      ? "最新體重 " + weights[0].kg + " kg（多一項紀錄就會畫成長曲線）"
+      : "未有體重紀錄") + "</div>";
+  }
+  var w = 640, h = 300, pad = { l: 52, r: 16, t: 18, b: 34 };
+  var c = curvePoints(weights, w, h, pad);
+  var line = c.pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+  var dots = c.pts.map(function (p) {
+    return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="5" fill="#14532d"/>' +
+      '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 10).toFixed(1) + '" font-size="15" text-anchor="middle" fill="#1f2a22">' + p.r.kg + "</text>";
+  }).join("");
+  var first = c.asc[0], last = c.asc[c.asc.length - 1];
+  return '<div class="curve-box"><svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="體重成長曲線">' +
+    '<line x1="' + pad.l + '" y1="' + (h - pad.b) + '" x2="' + (w - pad.r) + '" y2="' + (h - pad.b) + '" stroke="#cbbd97"/>' +
+    '<line x1="' + pad.l + '" y1="' + pad.t + '" x2="' + pad.l + '" y2="' + (h - pad.b) + '" stroke="#cbbd97"/>' +
+    '<text x="6" y="' + (pad.t + 5) + '" font-size="14" fill="#5f6f63">' + c.kMax.toFixed(1) + ' kg</text>' +
+    '<text x="6" y="' + (h - pad.b) + '" font-size="14" fill="#5f6f63">' + c.kMin.toFixed(1) + ' kg</text>' +
+    '<polyline points="' + line + '" fill="none" stroke="#14532d" stroke-width="3" stroke-linejoin="round"/>' +
+    dots +
+    '<text x="' + pad.l + '" y="' + (h - 8) + '" font-size="14" fill="#5f6f63">' + esc(first.date) + "</text>" +
+    '<text x="' + (w - pad.r) + '" y="' + (h - 8) + '" font-size="14" text-anchor="end" fill="#5f6f63">' + esc(last.date) + "</text>" +
+    "</svg></div>";
+}
+
+/* ---------- Modal ---------- */
+function openModal(html) {
+  var root = document.getElementById("modal-root");
+  root.innerHTML = '<div class="modal-back open" id="modal-back"><div class="modal">' + html + "</div></div>";
+  document.getElementById("modal-back").addEventListener("click", function (e) {
+    if (e.target.id === "modal-back") closeModal();
+  });
+}
+function closeModal() {
+  document.getElementById("modal-root").innerHTML = "";
+  var t = document.getElementById("gist-token");
+  if (t) t.value = "";
+}
+function modalHead(title) { return "<h2>" + esc(title) + "</h2>"; }
+function cancelBtn() { return '<button class="btn" id="m-cancel">取消</button>'; }
+function bindCancel() { bind("m-cancel", closeModal); }
+
+/* ---------- 寵物表單 ---------- */
+function openPetForm(pet) {
+  var isNew = !pet;
+  pet = pet || { name: "", species: "cat", breed: CAT_BREEDS[0], breedOther: "", microchip: "",
+    birthDate: "", adoptionDate: "", adoptionAge: "", adoptionFee: "" };
+  openModal(modalHead(isNew ? "新增寵物" : "編輯資料") +
+    '<label class="f">名字</label><input type="text" id="f-name" value="' + esc(pet.name) + '">' +
+    '<label class="f">分類</label><select id="f-species">' +
+    '<option value="cat"' + (pet.species === "cat" ? " selected" : "") + ">貓</option>" +
+    '<option value="dog"' + (pet.species === "dog" ? " selected" : "") + ">狗</option></select>" +
+    '<label class="f">品種</label><select id="f-breed"></select>' +
+    '<div id="f-breed-other-wrap" style="display:none"><label class="f">實際品種</label>' +
+    '<input type="text" id="f-breed-other" value="' + esc(pet.breedOther) + '"></div>' +
+    '<label class="f">晶片號碼</label><input type="text" id="f-chip" value="' + esc(pet.microchip) + '">' +
+    '<label class="f">出生日期</label><input type="date" id="f-birth" value="' + esc(pet.birthDate) + '">' +
+    '<label class="f">收養日期</label><input type="date" id="f-adopt-date" value="' + esc(pet.adoptionDate) + '">' +
+    '<label class="f">收養時歲數</label><input type="text" id="f-adopt-age" value="' + esc(pet.adoptionAge) + '" placeholder="留空自動計算">' +
+    '<label class="f">收養費用</label><input type="text" id="f-adopt-fee" value="' + esc(pet.adoptionFee) + '">' +
+    '<div class="row-actions"><button class="btn primary" id="f-save">儲存</button>' + cancelBtn() + "</div>");
+  var speciesSel = document.getElementById("f-species");
+  var breedSel = document.getElementById("f-breed");
+  function fillBreeds() {
+    var list = speciesSel.value === "dog" ? DOG_BREEDS : CAT_BREEDS;
+    breedSel.innerHTML = list.map(function (b) {
+      return '<option value="' + esc(b) + '"' + (b === pet.breed ? " selected" : "") + ">" + esc(b) + "</option>";
+    }).join("");
+    toggleOther();
+  }
+  function toggleOther() {
+    document.getElementById("f-breed-other-wrap").style.display = breedSel.value === "其他" ? "" : "none";
+  }
+  speciesSel.addEventListener("change", fillBreeds);
+  breedSel.addEventListener("change", toggleOther);
+  fillBreeds();
+  bindCancel();
+  bind("f-save", function () {
+    var name = document.getElementById("f-name").value.trim();
+    if (!name) { toast("請填名字"); return; }
+    var data = {
+      name: name,
+      species: speciesSel.value,
+      breed: breedSel.value,
+      breedOther: breedSel.value === "其他" ? document.getElementById("f-breed-other").value.trim() : "",
+      microchip: document.getElementById("f-chip").value.trim(),
+      birthDate: document.getElementById("f-birth").value,
+      adoptionDate: document.getElementById("f-adopt-date").value,
+      adoptionAge: document.getElementById("f-adopt-age").value.trim(),
+      adoptionFee: document.getElementById("f-adopt-fee").value.trim()
+    };
+    if (isNew) {
+      var np = Object.assign({ id: uid(), weights: [], vaccinations: [], dewormings: [] }, data);
+      state.pets.push(np);
+      state.selectedId = np.id;
+    } else {
+      Object.assign(currentPet(), data);
+    }
+    persist(); closeModal(); render(); toast("已儲存");
+  });
+}
+/* ---------- 紀錄表單 ---------- */
+function openRecordForm(rec) {
+  var kind = sectionKind();
+  var isNew = !rec;
+  rec = rec || { date: todayStr(), kg: "", name: "" };
+  var title = (isNew ? "新增" : "編輯") +
+    (kind === "weights" ? "體重" : kind === "vaccinations" ? "疫苗紀錄" : "杜蟲紀錄");
+  var field = kind === "weights"
+    ? '<label class="f">體重（kg）</label><input type="number" id="r-kg" step="0.01" min="0" inputmode="decimal" value="' + esc(rec.kg) + '">'
+    : '<label class="f">' + (kind === "vaccinations" ? "疫苗名稱" : "杜蟲名稱") + '</label><input type="text" id="r-name" value="' + esc(rec.name) + '">';
+  openModal(modalHead(title) +
+    '<label class="f">日期</label><input type="date" id="r-date" value="' + esc(rec.date) + '">' + field +
+    '<div class="row-actions"><button class="btn primary" id="r-save">儲存</button>' + cancelBtn() + "</div>");
+  bindCancel();
+  bind("r-save", function () {
+    var date = document.getElementById("r-date").value;
+    if (!date) { toast("請填日期"); return; }
+    var pet = currentPet();
+    var item;
+    if (kind === "weights") {
+      var kg = parseFloat(document.getElementById("r-kg").value);
+      if (!(kg > 0)) { toast("請填正確體重"); return; }
+      item = { id: rec.id || uid(), date: date, kg: kg };
+    } else {
+      var name = document.getElementById("r-name").value.trim();
+      if (!name) { toast("請填名稱"); return; }
+      item = { id: rec.id || uid(), date: date, name: name };
+    }
+    if (isNew) pet[kind].push(item);
+    else pet[kind] = pet[kind].map(function (r) { return r.id === item.id ? item : r; });
+    pet[kind] = sortByDateAsc(pet[kind]);
+    state.expanded[pet.id + ":" + kind + ":" + date.slice(0, 4)] = true;
+    persist(); closeModal(); render(); toast("已儲存");
+  });
+}
+
+/* ---------- Save ---------- */
+function openSavePanel() {
+  openModal(modalHead("Save — 揀儲存位置") +
+    '<button class="opt" id="save-app">只存喺 App 入面</button>' +
+    '<button class="opt" id="save-file">存到本機檔案</button>' +
+    '<div class="row-actions">' + cancelBtn() + "</div>");
+  bindCancel();
+  bind("save-app", function () {
+    persist(); closeModal();
+    var c = countAll(state.pets);
+    toast("已儲存喺 App 入面（" + c.pets + " 隻寵物、" + c.records + " 項紀錄）");
+  });
+  bind("save-file", function () {
+    var blob = new Blob([JSON.stringify(buildBackup(state.pets), null, 2)], { type: "application/json" });
+    shareOrDownload(blob, "寵物紀錄備份-" + todayStr() + ".json").then(function () { closeModal(); });
+  });
+}
+function shareOrDownload(blob, filename) {
+  var file = null;
+  try { file = new File([blob], filename, { type: blob.type }); } catch (e) { file = null; }
+  if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+    return navigator.share({ files: [file] }).catch(function (e) {
+      if (e && e.name === "AbortError") return;
+      downloadBlob(blob, filename);
+    });
+  }
+  downloadBlob(blob, filename);
+  return Promise.resolve();
+}
+function downloadBlob(blob, filename) {
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+
+/* ---------- 導入 / Recover 預覽 ---------- */
+function openImportPreview(pets, sourceLabel) {
+  var c = countAll(pets);
+  openModal(modalHead(sourceLabel) +
+    '<p>入面有 <b>' + c.pets + "</b> 隻寵物、<b>" + c.records + "</b> 項紀錄" +
+    "（體重 " + c.weights + "、疫苗 " + c.vaccinations + "、杜蟲 " + c.dewormings + "）。</p>" +
+    '<button class="opt" id="imp-replace">取代現有紀錄</button>' +
+    '<button class="opt" id="imp-add">加入現有紀錄</button>' +
+    '<div class="row-actions"><button class="btn" id="m-cancel">取消導入</button></div>');
+  bindCancel();
+  bind("imp-replace", function () {
+    state.pets = pets;
+    state.selectedId = pets[0] ? pets[0].id : "";
+    persist(); closeModal(); render(); toast("已取代現有紀錄");
+  });
+  bind("imp-add", function () {
+    pets.forEach(function (p) {
+      p.id = uid();
+      ["weights", "vaccinations", "dewormings"].forEach(function (k) {
+        p[k].forEach(function (r) { r.id = uid(); });
+      });
+      state.pets.push(p);
+    });
+    if (!state.selectedId && state.pets[0]) state.selectedId = state.pets[0].id;
+    persist(); closeModal(); render(); toast("已加入現有紀錄");
+  });
+}
+function handleImportFile(file) {
+  file.text().then(function (text) {
+    var pets = extractPetsFromText(text);
+    if (!pets) { toast("讀唔到呢個檔案，唔係寵物紀錄備份"); return; }
+    openImportPreview(pets, "導入備份");
+  }).catch(function () { toast("讀唔到呢個檔案"); });
+}
+
+/* ---------- Gist ---------- */
+function gistError(prefix, status, detail) {
+  return prefix + "失敗（HTTP " + status + "）" + (detail ? "：" + detail : "");
+}
+function githubFetch(url, opts) {
+  return fetch(url, opts).then(function (res) {
+    return res.text().then(function (text) {
+      var json = null;
+      try { json = JSON.parse(text); } catch (e) { /* ignore */ }
+      if (!res.ok) {
+        var detail = (json && json.message) || text.slice(0, 200);
+        var err = new Error(gistError("", res.status, detail).replace(/^失敗/, "GitHub 回應失敗"));
+        err.status = res.status;
+        throw err;
+      }
+      return json;
+    });
+  }, function () {
+    throw new Error("連唔到 GitHub，請檢查網絡再試");
+  });
+}
+function openGistPanel() {
+  var c = countAll(state.pets);
+  var stored = "";
+  if (gistInfo && gistInfo.id) {
+    stored = '<div class="stored-gist">已儲存嘅 Gist（' +
+      (gistInfo.visibility === "public" ? "公開" : "私密連結") + "）" +
+      (gistInfo.lastUsed ? " · 上次使用 " + esc(gistInfo.lastUsed) : "") + "<br>" +
+      '<a href="' + esc(gistInfo.url || ("https://gist.github.com/" + gistInfo.id)) + '" target="_blank" rel="noopener">' +
+      esc(gistInfo.url || gistInfo.id) + "</a>" +
+      '<div class="row-actions"><button class="btn small" id="gist-copy">複製連結</button>' +
+      '<a class="btn small" href="' + esc(gistInfo.url || ("https://gist.github.com/" + gistInfo.id)) + '" target="_blank" rel="noopener">開啟 Gist</a></div></div>';
+    if (gistInfo.visibility === "public") {
+      stored += '<div class="warn">警告：已儲存嘅 Gist 係公開，Backup 會停低、唔上載。請改用私密 Gist（ID 留空建立新嘅）。</div>';
+    }
+  }
+  openModal(modalHead("Gist 備份 / 還原") +
+    '<p class="muted">全部 ' + c.pets + " 隻寵物一齊 backup 去 Gist，或者由 Gist recover 返嚟。Recover 只需填 Gist ID，唔使權杖。</p>" +
+    stored +
+    '<label class="f">GitHub 權杖（只 Backup 需要）</label>' +
+    '<input type="password" id="gist-token" placeholder="貼上 ghp_ 開頭嘅權杖" autocomplete="off">' +
+    '<div class="hint">只勾 gist 嘅 classic 權杖，只用嚟今次操作，成功後即刻清除，唔會儲存。</div>' +
+    '<label class="f">Gist ID</label>' +
+    '<input type="text" id="gist-id" value="' + esc(gistInfo && gistInfo.id ? gistInfo.id : "") + '" placeholder="ID 或成條 Gist 連結" autocomplete="off">' +
+    '<div class="hint">只填權杖、ID 留空，撳 Backup 就會自動建立私密 Gist 連 ID，之後自動填返；填咗 ID 就更新嗰個 Gist（Backup 前會先檢查，公開 Gist 會停止、唔會上載）。Recover 就一定要填 ID。</div>' +
+    '<div id="gist-msg"></div>' +
+    '<div class="row-actions">' +
+    '<button class="btn primary" id="gist-backup">Backup 全部寵物</button>' +
+    '<button class="btn" id="gist-recover">Recover 全部寵物</button>' +
+    cancelBtn() + "</div>");
+  bindCancel();
+  bind("gist-copy", function () {
+    var link = (gistInfo && gistInfo.url) || "";
+    if (navigator.clipboard && link) {
+      navigator.clipboard.writeText(link).then(function () { toast("已複製連結"); });
+    }
+  });
+  bind("gist-backup", gistBackup);
+  bind("gist-recover", gistRecover);
+}
+function gistMsg(html, cls) {
+  var el = document.getElementById("gist-msg");
+  if (el) el.innerHTML = '<div class="' + cls + '">' + html + "</div>";
+}
+function setGistBusy(busy) {
+  ["gist-backup", "gist-recover"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.disabled = busy;
+  });
+}
+function gistFilesPayload() {
+  var files = {};
+  files[REPORT_MD_NAME] = { content: buildReportMarkdown(state.pets) };
+  files[BACKUP_JSON_NAME] = { content: JSON.stringify(buildBackup(state.pets), null, 2) };
+  return files;
+}
+function rememberGist(json) {
+  gistInfo = {
+    id: json.id,
+    url: json.html_url || ("https://gist.github.com/" + json.id),
+    visibility: json.public ? "public" : "secret",
+    lastUsed: fmtDate(todayStr()) + " " + pad2(new Date().getHours()) + ":" + pad2(new Date().getMinutes())
+  };
+  persistGist();
+}
+function gistBackup() {
+  var tokenEl = document.getElementById("gist-token");
+  var token = tokenEl.value.trim();
+  var idInput = document.getElementById("gist-id").value.trim();
+  if (!token || token.length < 20) { gistMsg("Backup 要貼上完整嘅 GitHub 權杖。", "err"); return; }
+  if (!state.pets.length) { gistMsg("未有寵物紀錄，冇嘢可以 Backup。", "err"); return; }
+  var id = idInput ? parseGistId(idInput) : "";
+  if (idInput && !id) { gistMsg("Gist ID 格式唔啱。", "err"); return; }
+  var headers = {
+    "Authorization": "Bearer " + token,
+    "Accept": "application/vnd.github+json",
+    "Content-Type": "application/json"
+  };
+  setGistBusy(true);
+  gistMsg("Backup 緊…", "ok");
+  var done = function (json) {
+    rememberGist(json);
+    tokenEl.value = "";
+    setGistBusy(false);
+    gistMsg("Backup 成功，全部 " + state.pets.length + " 隻寵物已上載去私密 Gist。<br>" +
+      '<a href="' + esc(gistInfo.url) + '" target="_blank" rel="noopener">' + esc(gistInfo.url) + "</a>", "ok");
+    document.getElementById("gist-id").value = gistInfo.id;
+  };
+  var fail = function (e) {
+    setGistBusy(false);
+    gistMsg(esc(e.message || "Backup 失敗"), "err");
+  };
+  if (!id) {
+    githubFetch("https://api.github.com/gists", {
+      method: "POST", headers: headers,
+      body: JSON.stringify({
+        description: "寵物紀錄備份（私密連結）",
+        public: false,
+        files: gistFilesPayload()
+      })
+    }).then(done).catch(fail);
+  } else {
+    githubFetch("https://api.github.com/gists/" + id, { headers: headers })
+      .then(function (existing) {
+        if (existing.public !== false) {
+          throw new Error("呢個 Gist 係公開，為保障私隱已停止 Backup，冇上載任何紀錄。請改用私密 Gist（ID 留空建立新嘅）。");
+        }
+        return githubFetch("https://api.github.com/gists/" + id, {
+          method: "PATCH", headers: headers,
+          body: JSON.stringify({ files: gistFilesPayload() })
+        });
+      }).then(done).catch(fail);
+  }
+}
+function gistRecover() {
+  var idInput = document.getElementById("gist-id").value.trim();
+  if (!idInput) { gistMsg("Recover 只需輸入 Gist ID（唔使權杖）。", "err"); return; }
+  var id = parseGistId(idInput);
+  if (!id) { gistMsg("Gist ID 格式唔啱。", "err"); return; }
+  setGistBusy(true);
+  gistMsg("Recover 緊…", "ok");
+  githubFetch("https://api.github.com/gists/" + id, {
+    headers: { "Accept": "application/vnd.github+json" }
+  }).then(function (json) {
+    var entries = Object.keys(json.files || {}).map(function (name) { return json.files[name]; });
+    return Promise.all(entries.map(function (f) {
+      if (f.truncated && f.raw_url) {
+        return fetch(f.raw_url).then(function (r) { return r.text(); })
+          .then(function (text) { return { filename: f.filename, content: text }; })
+          .catch(function () { return { filename: f.filename, content: f.content || "" }; });
+      }
+      return { filename: f.filename, content: f.content || "" };
+    })).then(function (files) {
+      setGistBusy(false);
+      var found = findBackupInFiles(files);
+      if (!found) {
+        gistMsg("呢個 Gist 入面搵唔到寵物紀錄備份。", "err");
+        return;
+      }
+      rememberGist(json);
+      openImportPreview(found.pets, "Recover 全部寵物");
+    });
+  }).catch(function (e) {
+    setGistBusy(false);
+    gistMsg(esc(e.message || "Recover 失敗"), "err");
+  });
+}
+
+/* ---------- PDF 輸出 ---------- */
+function openPdfChoice() {
+  if (state.pets.length <= 1) { exportPdf(state.pets); return; }
+  var pet = currentPet();
+  openModal(modalHead("PDF 輸出") +
+    '<button class="opt" id="pdf-all">全部寵物（' + state.pets.length + " 隻）</button>" +
+    '<button class="opt" id="pdf-one">只輸出「' + esc(pet ? pet.name : "") + "」</button>" +
+    '<div class="row-actions">' + cancelBtn() + "</div>");
+  bindCancel();
+  bind("pdf-all", function () { closeModal(); exportPdf(state.pets); });
+  bind("pdf-one", function () { closeModal(); exportPdf([currentPet()]); });
+}
+function exportPdf(pets) {
+  toast("產生 PDF 緊…");
+  renderPdfPages(pets).then(function (pages) {
+    var bytes = buildPdfFromJpegs(pages, 595, 842);
+    var blob = new Blob([bytes], { type: "application/pdf" });
+    var name = pets.length === 1
+      ? pets[0].name + "-寵物紀錄報告-" + todayStr() + ".pdf"
+      : "寵物紀錄報告-" + todayStr() + ".pdf";
+    return shareOrDownload(blob, name);
+  }).then(function () { toast("PDF 已產生"); })
+    .catch(function (e) { toast("PDF 產生失敗：" + (e.message || e)); });
+}
+/* 用 canvas 畫 A4 頁面（150dpi），回傳 [{jpeg,width,height}] */
+function renderPdfPages(pets) {
+  var W = 1240, H = 1754, M = 90;
+  var pages = [];
+  var canvas, ctx, y;
+  function newPage() {
+    canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#1f2a22"; ctx.textBaseline = "top";
+    pages.push(canvas);
+    y = M;
+  }
+  function ensure(h) { if (y + h > H - M - 60) newPage(); }
+  function text(str, size, bold, color, x) {
+    ctx.font = (bold ? "700 " : "400 ") + size + 'px -apple-system,"PingFang TC","PingFang HK",sans-serif';
+    ctx.fillStyle = color || "#1f2a22";
+    ctx.fillText(str, x === undefined ? M : x, y);
+  }
+  function line(str, size, bold, color, gap) {
+    ensure(size + (gap || 14));
+    text(str, size, bold, color);
+    y += size + (gap || 14);
+  }
+  function rule() {
+    ensure(24);
+    ctx.strokeStyle = "#cbbd97"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(M, y + 6); ctx.lineTo(W - M, y + 6); ctx.stroke();
+    y += 26;
+  }
+  function table(title, rows, valueFn) {
+    line(title, 34, true, "#14532d", 16);
+    if (!rows.length) { line("未有紀錄", 30, false, "#5f6f63", 20); return; }
+    var lastYear = "";
+    sortByDateAsc(rows).forEach(function (r) {
+      var yr = r.date.slice(0, 4);
+      if (yr !== lastYear) {
+        lastYear = yr;
+        ensure(52);
+        text(yr + " 年", 30, true, "#14532d");
+        y += 50;
+      }
+      ensure(46);
+      text(fmtDate(r.date), 30, false, "#5f6f63");
+      text(valueFn(r), 30, false, "#1f2a22", M + 330);
+      y += 46;
+    });
+    y += 14;
+  }
+  newPage();
+  line("寵物紀錄報告", 54, true, "#14532d", 18);
+  line("輸出日期：" + fmtDate(todayStr()) + "（共 " + pets.length + " 隻寵物）", 30, false, "#5f6f63", 10);
+  rule();
+  pets.forEach(function (pet, idx) {
+    if (idx > 0) { rule(); }
+    ensure(300);
+    var age = ageText(pet.birthDate);
+    line(pet.name + (age ? "（" + age + "）" : ""), 46, true, "#1f2a22", 14);
+    line(speciesLabel(pet.species) + (breedLabel(pet) ? " · " + breedLabel(pet) : ""), 32, false, "#5f6f63", 16);
+    line("晶片號碼：" + (pet.microchip || "未填寫"), 30, false, null, 12);
+    line("出生日期：" + (pet.birthDate ? fmtDate(pet.birthDate) : "未填寫"), 30, false, null, 12);
+    line("收養日期：" + (pet.adoptionDate ? fmtDate(pet.adoptionDate) : "未填寫") +
+      "　收養時歲數：" + (adoptionAgeOf(pet) || "未填寫") +
+      "　收養費用：" + (pet.adoptionFee || "未填寫"), 30, false, null, 20);
+    // 體重曲線
+    line("體重成長曲線", 34, true, "#14532d", 16);
+    if (pet.weights.length >= 2) {
+      ensure(430);
+      var cw = W - M * 2, ch = 380;
+      var c = curvePoints(pet.weights, cw, ch, { l: 90, r: 30, t: 40, b: 50 });
+      ctx.save();
+      ctx.translate(M, y);
+      ctx.strokeStyle = "#cbbd97"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(90, ch - 50); ctx.lineTo(cw - 30, ch - 50);
+      ctx.moveTo(90, 40); ctx.lineTo(90, ch - 50);
+      ctx.stroke();
+      ctx.strokeStyle = "#14532d"; ctx.lineWidth = 4; ctx.lineJoin = "round";
+      ctx.beginPath();
+      c.pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.fillStyle = "#14532d";
+      ctx.font = '400 26px -apple-system,"PingFang TC",sans-serif';
+      c.pts.forEach(function (p) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1f2a22";
+        ctx.textAlign = "center";
+        ctx.fillText(String(p.r.kg), p.x, p.y - 36);
+        ctx.fillStyle = "#14532d";
+      });
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#5f6f63";
+      ctx.fillText(c.kMax.toFixed(1) + " kg", 0, 34);
+      ctx.fillText(c.kMin.toFixed(1) + " kg", 0, ch - 62);
+      ctx.fillText(c.asc[0].date, 90, ch - 40);
+      ctx.textAlign = "right";
+      ctx.fillText(c.asc[c.asc.length - 1].date, cw - 30, ch - 40);
+      ctx.textAlign = "left";
+      ctx.restore();
+      y += ch + 24;
+    } else {
+      line(pet.weights.length === 1 ? "最新體重 " + pet.weights[0].kg + " kg" : "未有體重紀錄", 30, false, "#5f6f63", 20);
+    }
+    table("體重紀錄（分年）", pet.weights, function (r) { return r.kg + " kg"; });
+    table("疫苗紀錄（分年）", pet.vaccinations, function (r) { return r.name || ""; });
+    table("杜蟲紀錄（分年）", pet.dewormings, function (r) { return r.name || ""; });
+  });
+  // 頁尾（日期 + 頁碼）
+  pages.forEach(function (cv, i) {
+    var c2 = cv.getContext("2d");
+    c2.font = '400 26px -apple-system,"PingFang TC",sans-serif';
+    c2.fillStyle = "#5f6f63"; c2.textBaseline = "top"; c2.textAlign = "left";
+    c2.fillText("寵物紀錄報告 · " + fmtDate(todayStr()), M, H - 70);
+    c2.textAlign = "right";
+    c2.fillText("第 " + (i + 1) + " / " + pages.length + " 頁", W - M, H - 70);
+  });
+  return Promise.all(pages.map(function (cv) {
+    return new Promise(function (resolve, reject) {
+      cv.toBlob(function (blob) {
+        if (!blob) { reject(new Error("canvas 轉換失敗")); return; }
+        blob.arrayBuffer().then(function (buf) {
+          resolve({ jpeg: new Uint8Array(buf), width: W, height: H });
+        }, reject);
+      }, "image/jpeg", 0.88);
+    });
+  }));
+}
+
+/* ---------- 啟動 ---------- */
+loadState();
+render();
+document.getElementById("import-file").addEventListener("change", function (e) {
+  var f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (f) handleImportFile(f);
+});
+</script>
+</body>
+</html>
